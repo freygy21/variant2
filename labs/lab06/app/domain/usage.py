@@ -63,11 +63,15 @@ class UsageRuleGroup(CardUsageRule):
 
 class ExpiryBufferRule(CardUsageRule):
     def __init__(self, minimum_days):
-        raise NotImplementedError(
-            "ЛР6: реализуйте ExpiryBufferRule.__init__ по TASK.md"
-        )
+        if type(minimum_days) is not int or minimum_days < 0:
+            raise DomainError("INVALID_CONFIG")
+
+        self._minimum_days = minimum_days
 
     def check(self, entity, context):
-        raise NotImplementedError(
-            "ЛР6: реализуйте ExpiryBufferRule.check по TASK.md"
-        )
+        remaining_days = (entity.expiration_date - context.as_of).days
+
+        if remaining_days < self._minimum_days:
+            return CheckResult(False, "CARD_EXPIRING_SOON")
+
+        return CheckResult(True)
