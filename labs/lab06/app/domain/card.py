@@ -73,6 +73,13 @@ class Card:
             raise DomainError("INVALID_STATE")
         self._status = "CLOSED"
 
+    def set_contactless_enabled(self, value):
+        if self.status not in ("ACTIVE", "BLOCKED"):
+            raise DomainError("INVALID_STATE")
+
+        boolean(value)
+        self._contactless_enabled = value
+
     def is_expired(self, as_of):
         date_only(as_of)
         return as_of > self.expiration_date
